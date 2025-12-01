@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Transport Route Planner</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          crossorigin="" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #map { 
+            width: 100%; 
+            height: 500px; 
+            background-color: #f0f0f0; 
+            border: 1px solid #ccc;
+        }
+        .leaflet-container {
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Public Transport Route Planner</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="start">Starting Station:</label>
+                <input type="text" id="start" placeholder="Enter starting station">
+            </div>
+            
+            <div class="input-group">
+                <label for="end">Destination Station:</label>
+                <input type="text" id="end" placeholder="Enter destination station">
+            </div>
+            
+            <div class="criteria-section">
+                <h3>Optimization Criteria</h3>
+                <div class="criteria-group">
+                    <label>Time Importance:</label>
+                    <input type="range" id="timeWeight" min="0" max="1" step="0.1" value="0.5">
+                    <span id="timeValue">50%</span>
+                </div>
+                
+                <div class="criteria-group">
+                    <label>Cost Importance:</label>
+                    <input type="range" id="costWeight" min="0" max="1" step="0.1" value="0.5">
+                    <span id="costValue">50%</span>
+                </div>
+            </div>
+            
+            <button id="findRoute">Find Optimal Route</button>
+        </div>
+        
+        <div class="results-section" id="results">
+            <div class="route-info">
+                <h2>Optimal Route</h2>
+                <div id="routeDetails"></div>
+            </div>
+            <div class="route-map" style="margin: 20px 0;">
+                <h2>Route Map</h2>
+                <div id="map" style="width: 100%; height: 500px; background-color: #f0f0f0; border: 1px solid #ccc;"></div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-content">
+                <span id="closeSettings" class="close">&times;</span>
+                <h2>Settings</h2>
+                <div class="settings-group">
+                    <h3>Transport Preferences</h3>
+                    <p id="transportPreferences">Transport Preferences: 50% Time, 50% Cost</p>
+                    <h3>Time Preferences</h3>
+                    <p id="timePreferences">Time Preference: 50%</p>
+                    <h3>Cost Preferences</h3>
+                    <p id="costPreferences">Cost Preference: 50%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Route History -->
+        <div class="history-section">
+            <h2>Route History</h2>
+            <div id="routeHistory"></div>
+        </div>
+
+        <!-- Saved Routes -->
+        <div class="saved-section">
+            <h2>Saved Routes</h2>
+            <div id="savedRoutes"></div>
+        </div>
+
+        <!-- Favorite Routes -->
+        <div class="favorite-section">
+            <h2>Favorite Routes</h2>
+            <div id="favoriteRoutes"></div>
+        </div>
+
+        <!-- Settings Button -->
+        <button id="settings" class="settings-btn">⚙️ Settings</button>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            crossorigin=""></script>
+    
+    <!-- Application Script -->
+    <script src="script.js"></script>
+    
+    <!-- Initialize the application -->
+    <script>
+        // Wait for the DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the map
+            if (typeof initMap === 'function') {
+                initMap();
+            }
+            
+            // Set up event listeners
+            const findRouteBtn = document.getElementById('findRoute');
+            if (findRouteBtn) {
+                findRouteBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (typeof findRoute === 'function') {
+                        findRoute();
+                    }
+                });
+            }
+            
+            // Update weight displays
+            const timeWeight = document.getElementById('timeWeight');
+            const costWeight = document.getElementById('costWeight');
+            const timeValue = document.getElementById('timeValue');
+            const costValue = document.getElementById('costValue');
+            
+            function updateCostValue() {
+                costWeight.value = (1 - parseFloat(timeWeight.value)).toFixed(2);
+                costValue.textContent = `${Math.round(parseFloat(costWeight.value) * 100)}%`;
+            }
+            
+            function updateTimeValue() {
+                timeWeight.value = (1 - parseFloat(costWeight.value)).toFixed(2);
+                timeValue.textContent = `${Math.round(parseFloat(timeWeight.value) * 100)}%`;
+            }
+            
+            if (timeWeight && costWeight) {
+                timeWeight.addEventListener('input', updateCostValue);
+                costWeight.addEventListener('input', updateTimeValue);
+                updateCostValue();
+            }
+        });
+    </script>
+</body>
+</html>
